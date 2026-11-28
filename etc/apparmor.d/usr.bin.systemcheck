@@ -48,7 +48,10 @@ include <tunables/global>
 
   ## AVC apparmor="DENIED" operation="mknod" class="file" profile="/usr/bin/systemcheck" name="/home/sysmaint/.config/yad.conf.BE76E3" comm="yad" requested_mask="c" denied_mask="c"
   deny @{HOME}/.config/yad.* rwk,
-  deny /run/user/*/dconf/** rwk,
+
+  ## yad needs this.
+  include <abstractions/dconf>
+  owner /run/user/*/dconf/ rw,
 
   / r,
   /dev/ r,
@@ -133,6 +136,9 @@ include <tunables/global>
   /lib/security/* mr,
   /run/*/[0-9]*/msgcollector/ rwk,
   /run/*/[0-9]*/msgcollector/** rwk,
+  owner /run/user/*/ r,
+  owner /run/user/*/flocker-temp-folder/ rw,
+  owner /run/user/*/flocker-temp-folder/* rwk,
   /run/desktop-config-dist/livecheck-lsblk r,
   /run/log/journal/ r,
   /run/log/journal/** r,
@@ -289,6 +295,7 @@ include <tunables/global>
   /{,usr/}bin/id rix,
   /{,usr/}bin/install rix,
   /{,usr/}bin/ip rix,
+  /{,usr/}bin/jq rix,
   /{,usr/}bin/journalctl rix,
   /{,usr/}bin/kmod rix,
   /{,usr/}bin/leaprun rix,
@@ -314,6 +321,7 @@ include <tunables/global>
   /{,usr/}bin/qubesdb-read rix,
   /{,usr/}bin/readlink rix,
   /{,usr/}bin/realpath rix,
+  /{,usr/}bin/remount-secure rix,
   /{,usr/}bin/rm rix,
   /{,usr/}bin/run-parts rix,
   /{,usr/}bin/safe-rm rix,
@@ -322,6 +330,7 @@ include <tunables/global>
   /{,usr/}bin/sdwdate rix,
   /{,usr/}bin/sed rix,
   /{,usr/}bin/setsid mrix,
+  /{,usr/}bin/socat{,1} rix,
   /{,usr/}bin/sleep rix,
   /{,usr/}bin/sort rix,
   /{,usr/}bin/spectre-meltdown-checker cux,

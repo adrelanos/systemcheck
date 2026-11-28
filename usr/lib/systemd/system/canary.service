@@ -48,8 +48,9 @@ RestrictRealtime=true
 SystemCallArchitectures=native
 RestrictNamespaces=true
 RestrictAddressFamilies=AF_UNIX AF_INET
-## TODO
-#SystemCallFilter=
+LockPersonality=true
+SystemCallFilter=~memfd_create
+NoExecPaths=/var/lib/canary /run /tmp /var/tmp /dev/shm
 
 [Install]
 WantedBy=multi-user.target

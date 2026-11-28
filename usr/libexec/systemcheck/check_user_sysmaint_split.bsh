@@ -3,8 +3,13 @@
 ## Copyright (C) 2012 - 2025 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
 ## See the file COPYING for copying conditions.
 
+## Globals are set by 'systemcheck'.
+# shellcheck disable=SC2154
+
 ## style-ok: no-strict
 ## Sourced fragment; 'systemcheck' owns the strict-mode preamble.
+
+systemcheck_autostart_functions+=" check_sysmaint_boot_role_mismatch "
 
 check_user_sysmaint_split() {
    check_user_sysmaint_split_package
@@ -17,20 +22,46 @@ check_user_sysmaint_split_package() {
    status_text="user-sysmaint-split installation check"
 
    if ! leaprun user-sysmaint-split-check &>/dev/null ; then
-      emit_status_line info "$status_text" "$link_sysmaint" orange "Not installed"
+      emit_status_line info "${status_text}" "${link_sysmaint}" orange "Not installed"
       return 0
    fi
 
-   emit_status_line info "$status_text" "$link_sysmaint" green "Installed"
+   emit_status_line info "${status_text}" "${link_sysmaint}" green "Installed"
    return 0
 }
 
 check_user_sysmaint_split_boot_mode() {
-   if ! [ "$booted_in_sysmaint_session" = 'true' ]; then
-      MSG="<p>user-sysmaint-split session detection result: USER Session.</p>"
-   else
+   if [ "${booted_in_sysmaint_session}" = 'true' ]; then
       MSG="<p>user-sysmaint-split session detection result: SYSMAINT Session.</p>"
+   else
+      MSG="<p>user-sysmaint-split session detection result: USER Session.</p>"
    fi
 
-   emit_message info "$MSG"
+   emit_message info "${MSG}"
+}
+
+check_sysmaint_boot_role_mismatch() {
+   local gui_msg cli_msg link_sysmaint
+   link_sysmaint="https://www.kicksecure.com/wiki/Sysmaint"
+
+   if [ "${user_sysmaint_split_installed}" != 'true' ]; then
+      return 0
+   fi
+
+   if [ "${booted_in_sysmaint_session}" = 'true' ]; then
+      if [ "${who_ami}" = 'sysmaint' ]; then
+         return 0
+      fi
+      gui_msg="<p>You selected <code>SYSMAINT Session</code> at boot, but you are logged in as standard user <code>${who_ami}</code>. Administrative tasks will not work. Log out and log back in as the <code>sysmaint</code> user. See <code>${link_sysmaint}</code>.</p>"
+      cli_msg="You selected 'SYSMAINT Session' at boot, but you are logged in as standard user '${who_ami}'. Administrative tasks will not work. Log out and log back in as the 'sysmaint' user. See ${link_sysmaint}"
+   else
+      if ! [ "${who_ami}" = 'sysmaint' ]; then
+         return 0
+      fi
+      gui_msg="<p>You selected <code>USER Session</code> at boot, but you are logged in as the privileged <code>sysmaint</code> account, which has administrative capabilities. This is dangerous! Log out and log back in as your standard user account. See <code>${link_sysmaint}</code>.</p>"
+      cli_msg="You selected 'USER Session' at boot, but you are logged in as the privileged 'sysmaint' account, which has administrative capabilities. This is dangerous! Log out and log back in as your standard user account. See ${link_sysmaint}"
+   fi
+
+   ${output_x} "${output_opts[@]}" --passivepopupqueuex --passivepopupqueuextitle "${passive_popup_title}" --typex "error" --message "${gui_msg}" --done
+   ${output_cli} "${output_opts[@]}" --messagecli --typecli "error" --message "${cli_msg}"
 }

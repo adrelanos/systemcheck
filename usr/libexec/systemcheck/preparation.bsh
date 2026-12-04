@@ -239,8 +239,6 @@ virtualizer_detection() {
 }
 
 sysmaint_state_detection() {
-  local kernel_cmdline
-
   user_sysmaint_split_installed='false'
   booted_in_sysmaint_session='false'
   booted_with_remove_sysmaint_qubes='false'
@@ -249,18 +247,11 @@ sysmaint_state_detection() {
     user_sysmaint_split_installed='true'
   fi
 
-  kernel_cmdline=''
-  if [ -f /proc/cmdline ]; then
-    kernel_cmdline="$(cat -- /proc/cmdline)" || true
-  elif [ -f /proc/1/cmdline ]; then
-    kernel_cmdline="$(cat -- /proc/1/cmdline)" || true
-  fi
-
-  if [[ "${kernel_cmdline}" =~ 'boot-role=sysmaint' ]]; then
+  if [ "$(get-kernel-param 'boot-role')" = 'sysmaint' ]; then
     booted_in_sysmaint_session='true'
   fi
 
-  if [[ "${kernel_cmdline}" =~ 'remove-sysmaint-qubes' ]]; then
+  if [ "$(get-kernel-param 'remove-sysmaint-qubes')" = 'GKP_PRESENT' ]; then
     booted_with_remove_sysmaint_qubes='true'
   fi
 }

@@ -283,6 +283,7 @@ include <tunables/global>
   /{,usr/}bin/fuser rix,
   /{,usr/}bin/gawk rix,
   /{,usr/}bin/gdbus rix,
+  /{,usr/}bin/get-kernel-param rix,
   /{,usr/}bin/getconf rix,
   /{,usr/}bin/getopt rix,
   /{,usr/}bin/gpg rix,

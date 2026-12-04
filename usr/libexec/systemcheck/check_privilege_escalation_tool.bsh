@@ -9,15 +9,15 @@
 ## style-ok: no-strict
 ## Sourced fragment; 'systemcheck' owns the strict-mode preamble.
 
+# shellcheck source=../../../../helper-scripts/usr/libexec/helper-scripts/has.bsh
+source "${HELPER_SCRIPTS_PATH:-}"/usr/libexec/helper-scripts/has.bsh
+
 ## Not actually used. But useful as a test.
 # shellcheck source=../../../../helper-scripts/usr/libexec/helper-scripts/use_leaprun.sh
 source "${HELPER_SCRIPTS_PATH:-}"/usr/libexec/helper-scripts/use_leaprun.sh
 
 # shellcheck source=../../../../helper-scripts/usr/libexec/helper-scripts/use_sudo.sh
 source "${HELPER_SCRIPTS_PATH:-}"/usr/libexec/helper-scripts/use_sudo.sh
-
-# shellcheck source=../../../../helper-scripts/usr/libexec/helper-scripts/use_pkexec.sh
-source "${HELPER_SCRIPTS_PATH:-}"/usr/libexec/helper-scripts/use_pkexec.sh
 
 check_privleap_group_membership() {
    local group_list group_item in_privleap_group who_ami_uid
@@ -80,7 +80,7 @@ check_privilege_escalation_tools() {
       check_privilege_escalation_tool_do sudo --non-interactive -- /usr/bin/test -x /usr/bin/test
    fi
 
-   if [ "${use_pkexec}" = "yes" ]; then
+   if has pkexec; then
       ## sudo systemctl restart polkit.service
       ## /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1
       check_privilege_escalation_tool_do pkexec /usr/libexec/systemcheck/pkexec-test
